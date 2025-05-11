@@ -1,4 +1,4 @@
-### ✅ **Basic Array DSA Questions (Beginner Level)**
+### **Basic Array DSA Questions (Beginner Level)**
 
 1. Find the maximum element in an array
 2. Find the minimum element in an array
