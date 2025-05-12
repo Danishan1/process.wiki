@@ -150,25 +150,132 @@ function DisplayComponent({ message }) {
 }
 ```
 
-## Q7. Show/Hide List on Button Click
+## SECTION 1: Basics & JSX
+
+### Q1. Component displaying name and age using props
+
+```jsx
+function UserInfo({ name, age }) {
+  return (
+    <div>
+      <h1>{name}</h1>
+      <p>Age: {age}</p>
+    </div>
+  );
+}
+
+// Usage
+<UserInfo name="Danish" age={25} />
+```
+
+### Q2. Functional component that returns a list using `.map()`
+
+```jsx
+function ItemList() {
+  const items = ['Pen', 'Notebook', 'Eraser', 'Pencil', 'Sharpener'];
+
+  return (
+    <ul>
+      {items.map((item, index) => <li key={index}>{item}</li>)}
+    </ul>
+  );
+}
+```
+
+## SECTION 2: useState & Event Handling
+
+### Q3. Like button toggle
 
 ```jsx
 import { useState } from 'react';
 
-function ToggleUserList() {
-  const [visible, setVisible] = useState(false);
-  const users = ['Ali', 'Sara', 'Danish', 'Zara'];
+function LikeButton() {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <button onClick={() => setLiked(prev => !prev)}>
+      {liked ? 'Unlike' : 'Like'}
+    </button>
+  );
+}
+```
+
+### Q4. Track mouse hover and show message
+
+```jsx
+import { useState } from 'react';
+
+function HoverMessage() {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <p>{hovered ? 'You are hovering!' : 'Hover over me'}</p>
+    </div>
+  );
+}
+```
+
+### Q5. Text input and display on button click
+
+```jsx
+import { useState } from 'react';
+
+function InputDisplay() {
+  const [text, setText] = useState('');
+  const [output, setOutput] = useState('');
 
   return (
     <div>
-      <button onClick={() => setVisible(prev => !prev)}>
-        {visible ? 'Hide' : 'Show'} Users
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <button onClick={() => setOutput(text)}>Show</button>
+      <p>{output}</p>
+    </div>
+  );
+}
+```
+
+## SECTION 3: Conditional Rendering
+
+### Q6. Show login status based on state
+
+```jsx
+import { useState } from 'react';
+
+function LoginStatus() {
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setLoggedIn(prev => !prev)}>
+        {loggedIn ? 'Logout' : 'Login'}
       </button>
-      {visible && (
+      <p>{loggedIn ? "You're logged in" : 'Please login'}</p>
+    </div>
+  );
+}
+```
+
+### Q7. Toggle user list visibility
+
+```jsx
+import { useState } from 'react';
+
+function ToggleUsers() {
+  const [show, setShow] = useState(false);
+  const users = ['Ali', 'Sara', 'John', 'Mary'];
+
+  return (
+    <div>
+      <button onClick={() => setShow(prev => !prev)}>
+        {show ? 'Hide Users' : 'Show Users'}
+      </button>
+      {show && (
         <ul>
-          {users.map(user => (
-            <li key={user}>{user}</li>
-          ))}
+          {users.map(user => <li key={user}>{user}</li>)}
         </ul>
       )}
     </div>
@@ -176,26 +283,29 @@ function ToggleUserList() {
 }
 ```
 
-## Q8. useEffect Mount Log
+
+## SECTION 4: useEffect & API Integration
+
+### Q8. Log message on component mount
 
 ```jsx
 import { useEffect } from 'react';
 
-function LoggerComponent() {
+function MountLogger() {
   useEffect(() => {
-    console.log('Component mounted!');
+    console.log('Component mounted');
   }, []);
 
-  return <p>Check your console!</p>;
+  return <p>Check your console</p>;
 }
 ```
 
-## Q9. Fetch Post from JSONPlaceholder
+### Q9. Fetch post from JSONPlaceholder
 
 ```jsx
 import { useEffect, useState } from 'react';
 
-function PostViewer() {
+function PostFetcher() {
   const [post, setPost] = useState(null);
 
   useEffect(() => {
@@ -204,141 +314,139 @@ function PostViewer() {
       .then(data => setPost(data));
   }, []);
 
-  if (!post) return <p>Loading...</p>;
-
-  return (
+  return post ? (
     <div>
       <h2>{post.title}</h2>
       <p>{post.body}</p>
     </div>
-  );
+  ) : <p>Loading...</p>;
 }
 ```
 
-
-## Q10. Timer with useEffect
+### Q10. Timer that updates every second
 
 ```jsx
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function Timer() {
-  const [seconds, setSeconds] = useState(0);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => setSeconds(prev => prev + 1), 1000);
+    const interval = setInterval(() => setCount(c => c + 1), 1000);
     return () => clearInterval(interval); // cleanup
   }, []);
 
-  return <p>Timer: {seconds}s</p>;
+  return <p>Timer: {count}s</p>;
 }
 ```
 
-## Q11. Basic Form with Validation
+## SECTION 5: Forms & Controlled Components
+
+### Q11. Basic form with validation and display
 
 ```jsx
 import { useState } from 'react';
 
-function FormExample() {
+function UserForm() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [submitted, setSubmitted] = useState(null);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert(JSON.stringify(form, null, 2));
+    setSubmitted(form);
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        placeholder="Name"
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-      />
-      <input
-        placeholder="Email"
-        value={form.email}
-        onChange={(e) => setForm({ ...form, email: e.target.value })}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={form.password}
-        onChange={(e) => setForm({ ...form, password: e.target.value })}
-      />
-      <button type="submit">Submit</button>
-    </form>
+    <div>
+      <form onSubmit={handleSubmit}>
+        <input placeholder="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+        <input placeholder="Email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+        <input type="password" placeholder="Password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+        <button type="submit">Submit</button>
+      </form>
+      {submitted && (
+        <div>
+          <h4>Submitted Data:</h4>
+          <pre>{JSON.stringify(submitted, null, 2)}</pre>
+        </div>
+      )}
+    </div>
   );
 }
 ```
 
-## Q12. Dropdown (Select)
+
+### Q12. Dropdown with selected value
 
 ```jsx
 import { useState } from 'react';
 
-function DropdownSelect() {
-  const [fruit, setFruit] = useState('Apple');
+function Dropdown() {
+  const [value, setValue] = useState('Apple');
 
   return (
     <div>
-      <select value={fruit} onChange={(e) => setFruit(e.target.value)}>
+      <select value={value} onChange={e => setValue(e.target.value)}>
         <option>Apple</option>
         <option>Banana</option>
         <option>Mango</option>
       </select>
-      <p>Selected: {fruit}</p>
+      <p>Selected: {value}</p>
     </div>
   );
 }
 ```
 
-## Q13. Lifting State to Parent
+## SECTION 6: Composition & Lifting State
+
+### Q13. Parent-child data update
 
 ```jsx
+import { useState } from 'react';
+
 function Parent() {
-  const [value, setValue] = useState('');
+  const [message, setMessage] = useState('');
 
   return (
     <div>
-      <InputComponent onInput={setValue} />
-      <DisplayComponent data={value} />
+      <ChildInput setMessage={setMessage} />
+      <ChildDisplay message={message} />
     </div>
   );
 }
 
-function InputComponent({ onInput }) {
-  return <input onChange={(e) => onInput(e.target.value)} />;
+function ChildInput({ setMessage }) {
+  return <input onChange={e => setMessage(e.target.value)} placeholder="Type here" />;
 }
 
-function DisplayComponent({ data }) {
-  return <p>Value: {data}</p>;
+function ChildDisplay({ message }) {
+  return <p>Message: {message}</p>;
 }
 ```
 
-## Q14. Custom Checkbox Group
+### Q14. Custom checkbox group
 
 ```jsx
 import { useState } from 'react';
 
 function CheckboxGroup() {
-  const options = ['HTML', 'CSS', 'JavaScript'];
+  const options = ['React', 'Vue', 'Angular'];
   const [selected, setSelected] = useState([]);
 
-  const toggle = (item) => {
+  const toggle = (value) => {
     setSelected(prev =>
-      prev.includes(item) ? prev.filter(i => i !== item) : [...prev, item]
+      prev.includes(value)
+        ? prev.filter(item => item !== value)
+        : [...prev, value]
     );
   };
 
   return (
     <div>
-      {options.map(option => (
-        <label key={option}>
-          <input
-            type="checkbox"
-            checked={selected.includes(option)}
-            onChange={() => toggle(option)}
-          />
-          {option}
+      {options.map(opt => (
+        <label key={opt}>
+          <input type="checkbox" checked={selected.includes(opt)} onChange={() => toggle(opt)} />
+          {opt}
         </label>
       ))}
       <p>Selected: {selected.join(', ')}</p>
@@ -347,19 +455,29 @@ function CheckboxGroup() {
 }
 ```
 
-## Q15. Task List with Delete
+## SECTION 7: Lists and Keys
+
+### Q15. Render a list of tasks with delete buttons (using unique key)
 
 ```jsx
-function TaskList() {
-  const [tasks, setTasks] = useState(['Learn React', 'Build Project', 'Deploy']);
+import { useState } from 'react';
 
-  const removeTask = (task) => setTasks(prev => prev.filter(t => t !== task));
+function TaskList() {
+  const [tasks, setTasks] = useState([
+    { id: 1, title: 'Buy groceries' },
+    { id: 2, title: 'Do laundry' },
+    { id: 3, title: 'Pay bills' }
+  ]);
+
+  const deleteTask = (id) => {
+    setTasks(prev => prev.filter(task => task.id !== id));
+  };
 
   return (
     <ul>
       {tasks.map(task => (
-        <li key={task}>
-          {task} <button onClick={() => removeTask(task)}>Delete</button>
+        <li key={task.id}>
+          {task.title} <button onClick={() => deleteTask(task.id)}>Delete</button>
         </li>
       ))}
     </ul>
@@ -367,31 +485,39 @@ function TaskList() {
 }
 ```
 
-## Q16. Add New Task to List
+### Q16. Add input to let users add new items to the list
 
 ```jsx
-function TaskManager() {
+import { useState } from 'react';
+
+function AddTaskList() {
   const [tasks, setTasks] = useState([]);
-  const [newTask, setNewTask] = useState('');
+  const [input, setInput] = useState('');
 
   const addTask = () => {
-    if (newTask.trim()) {
-      setTasks([...tasks, newTask]);
-      setNewTask('');
+    if (input.trim()) {
+      setTasks(prev => [...prev, { id: Date.now(), title: input }]);
+      setInput('');
     }
   };
 
   return (
     <div>
-      <input value={newTask} onChange={(e) => setNewTask(e.target.value)} />
-      <button onClick={addTask}>Add Task</button>
-      <ul>{tasks.map((t, i) => <li key={i}>{t}</li>)}</ul>
+      <input value={input} onChange={e => setInput(e.target.value)} placeholder="New Task" />
+      <button onClick={addTask}>Add</button>
+      <ul>
+        {tasks.map(task => (
+          <li key={task.id}>{task.title}</li>
+        ))}
+      </ul>
     </div>
   );
 }
 ```
 
-## Q17. Custom Hook: useToggle
+## SECTION 8: Reusability and Custom Hooks
+
+### Q17. Create a custom hook `useToggle`
 
 ```jsx
 import { useState } from 'react';
@@ -402,45 +528,52 @@ function useToggle(initial = false) {
   return [value, toggle];
 }
 
-// Usage Example:
-function ToggleButton() {
-  const [isOn, toggle] = useToggle(false);
+// Usage
+function ToggleComponent() {
+  const [isOpen, toggleOpen] = useToggle();
 
-  return <button onClick={toggle}>{isOn ? 'ON' : 'OFF'}</button>;
+  return (
+    <div>
+      <button onClick={toggleOpen}>{isOpen ? 'Close' : 'Open'}</button>
+      {isOpen && <p>The content is visible</p>}
+    </div>
+  );
 }
 ```
 
-## Q18. Reusable Modal Component
+
+### Q18. Reusable Modal component with open/close props
 
 ```jsx
-function Modal({ open, onClose, children }) {
-  if (!open) return null;
+function Modal({ isOpen, onClose, children }) {
+  if (!isOpen) return null;
+
   return (
-    <div style={{ background: 'rgba(0,0,0,0.5)', padding: 20 }}>
-      <div style={{ background: '#fff', padding: 10 }}>
-        <button onClick={onClose}>Close</button>
-        {children}
-      </div>
+    <div style={{ border: '1px solid black', padding: '10px' }}>
+      <button onClick={onClose}>Close</button>
+      <div>{children}</div>
     </div>
   );
 }
 
-// Usage:
-function App() {
-  const [open, setOpen] = useState(false);
+// Usage
+function ModalDemo() {
+  const [isOpen, setOpen] = useState(false);
 
   return (
     <>
       <button onClick={() => setOpen(true)}>Open Modal</button>
-      <Modal open={open} onClose={() => setOpen(false)}>
-        <p>Hello inside modal!</p>
+      <Modal isOpen={isOpen} onClose={() => setOpen(false)}>
+        <h2>This is a Modal</h2>
       </Modal>
     </>
   );
 }
 ```
 
-## Q19. useRef Focus Input
+## SECTION 9: useRef & DOM Access
+
+### Q19. Input box + button that focuses the input using `useRef`
 
 ```jsx
 import { useRef } from 'react';
@@ -448,29 +581,33 @@ import { useRef } from 'react';
 function FocusInput() {
   const inputRef = useRef();
 
+  const focusInput = () => {
+    inputRef.current.focus();
+  };
+
   return (
     <div>
-      <input ref={inputRef} />
-      <button onClick={() => inputRef.current.focus()}>Focus</button>
+      <input ref={inputRef} placeholder="Click the button to focus" />
+      <button onClick={focusInput}>Focus Input</button>
     </div>
   );
 }
 ```
 
 
-## Q20. Countdown Timer with useRef
+### Q20. Countdown timer using `useRef` and `setInterval`
 
 ```jsx
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
-function CountdownTimer() {
-  const [seconds, setSeconds] = useState(10);
-  const intervalRef = useRef();
+function Countdown() {
+  const [count, setCount] = useState(10);
+  const intervalRef = useRef(null);
 
-  const start = () => {
-    if (intervalRef.current) return;
+  const startCountdown = () => {
+    if (intervalRef.current) return; // prevent multiple intervals
     intervalRef.current = setInterval(() => {
-      setSeconds(prev => {
+      setCount(prev => {
         if (prev <= 1) {
           clearInterval(intervalRef.current);
           intervalRef.current = null;
@@ -484,13 +621,17 @@ function CountdownTimer() {
   const reset = () => {
     clearInterval(intervalRef.current);
     intervalRef.current = null;
-    setSeconds(10);
+    setCount(10);
   };
+
+  useEffect(() => {
+    return () => clearInterval(intervalRef.current); // cleanup on unmount
+  }, []);
 
   return (
     <div>
-      <p>Countdown: {seconds}</p>
-      <button onClick={start}>Start</button>
+      <h2>Countdown: {count}</h2>
+      <button onClick={startCountdown}>Start</button>
       <button onClick={reset}>Reset</button>
     </div>
   );
